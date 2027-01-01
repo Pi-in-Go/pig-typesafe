@@ -1,0 +1,63 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  PIG_COMMIT: '6815f23d4601e255972e07a11c15347d7f618311'
+  PIG_SOURCE_ROOT: ${{ github.workspace }}/.pig-src
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - name: Check out PiG
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          repository: Pi-in-Go/PiG
+          ref: ${{ env.PIG_COMMIT }}
+          path: .pig-src
+          persist-credentials: false
+
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6.5.0
+        with:
+          go-version-file: .pig-src/.go-version
+          cache-dependency-path: '**/go.sum'
+
+      - name: Build PiG
+        run: |
+          set -euo pipefail
+          mkdir -p .pig-bin
+          go -C .pig-src build -trimpath -o ../.pig-bin/pig ./cmd/pig
+
+      - name: Validate Piglet manifest
+        env:
+          PIG_HOME: ${{ runner.temp }}/pig-home
+        run: |
+          set -euo pipefail
+          ./.pig-bin/pig piglet validate piglets/pig-typesafe/piglet.yaml
+
+      - name: Build fused Piglet binary (linux/amd64)
+        run: |
+          set -euo pipefail
+          ./.pig-bin/pig piglet build piglets/pig-typesafe/piglet.yaml \
+            --format binary \
+            --targets linux/amd64 \
+            --out dist/pig-typesafe
+          ls -lh dist/pig-typesafe
+          dist/pig-typesafe --version
