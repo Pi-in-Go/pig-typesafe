@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Pi-in-Go/pig-typesafe/main/assets/card.webp" alt="pig-typesafe — PiG Piglet" width="100%">
+</p>
+
 # pig-typesafe
 
 Batched TypeSafe (Jev) judgments for the agent, as a Go Piglet: the `typesafe_evaluate` tool, the `/typesafe` command (login,

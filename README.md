@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Pi-in-Go/pig-typesafe/main/assets/card.webp" alt="pig-typesafe — PiG Piglet" width="100%">
+</p>
+
 # pig-typesafe
 
 [![CI](https://github.com/Pi-in-Go/pig-typesafe/actions/workflows/ci.yml/badge.svg)](https://github.com/Pi-in-Go/pig-typesafe/actions/workflows/ci.yml)
